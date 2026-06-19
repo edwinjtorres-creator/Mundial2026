@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de Pronósticos · Mundial 2026</title>
+<style>
+  :root{
+    --bg:#06090d; --panel:#0a0e14; --panel2:#0c1117; --panel-played:#0f1813;
+    --border:#1c2430; --border2:#232b38; --border-played:#2a3a33;
+    --txt:#d8dce2; --txt-bright:#f0f2f5; --txt-dim:#8a93a3; --txt-faint:#5a6472; --txt-faintest:#3d4654;
+    --green:#3d8b6e; --green-bright:#4a9d7d; --gold:#e8c468; --orange:#c4622d; --amber:#8a7340;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:64px;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:0 16px;}
+
+  header{position:sticky; top:0; z-index:10; background:rgba(6,9,13,.95); backdrop-filter:blur(8px); border-bottom:1px solid var(--border);}
+  .header-top{display:flex; align-items:center; justify-content:space-between; padding-top:16px; padding-bottom:12px;}
+  .eyebrow{font-size:10px; text-transform:uppercase; letter-spacing:.2em; color:var(--green-bright); font-weight:700; margin-bottom:2px;}
+  h1{font-size:21px; font-weight:700; color:var(--txt-bright); letter-spacing:-0.01em;}
+  h1 .gold{color:var(--gold);}
+  .counter{text-align:right;}
+  .counter-num{font-size:24px; font-family:'SF Mono',Consolas,monospace; font-weight:700; color:var(--gold); line-height:1;}
+  .counter-num .of{color:var(--txt-faintest);}
+  .counter-label{font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:var(--txt-faint); margin-top:2px;}
+
+  .tabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:12px;}
+  .tab-btn{
+    padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600; letter-spacing:.02em;
+    white-space:nowrap; background:none; border:none; color:var(--txt-faint); cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .tab-btn.active{background:#1a2230; color:var(--gold);}
+  .tab-btn:not(.active):hover{color:var(--txt-dim);}
+
+  main{padding-top:16px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* Grupo selector */
+  .group-pills{display:flex; gap:6px; overflow-x:auto; padding-bottom:12px;}
+  .group-pill{
+    flex-shrink:0; width:36px; height:36px; border-radius:8px; font-size:13px; font-weight:700;
+    background:#10151c; color:var(--txt-faint); border:none; cursor:pointer; transition:background .15s,color .15s;
+  }
+  .group-pill.active{background:var(--gold); color:var(--bg);}
+  .group-pill:not(.active):hover{background:#1a2230;}
+
+  .match-list{display:flex; flex-direction:column; gap:10px;}
+
+  /* Match card */
+  .card{
+    border-radius:12px; border:1px solid var(--border2); background:var(--panel2);
+    padding:14px; transition:border-color .15s;
+  }
+  .card.played{border-color:var(--border-played); background:var(--panel-played);}
+  .card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .card-date{font-size:10px; text-transform:uppercase; letter-spacing:.15em; color:var(--txt-faint); font-weight:500;}
+  .badge-played{font-size:10px; text-transform:uppercase; letter-spacing:.15em; color:var(--green-bright); font-weight:600;}
+  .badge-pred{font-size:10px; text-transform:uppercase; letter-spacing:.15em; color:var(--amber); font-weight:600;}
+
+  .card-mid{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .teams{flex:1; min-width:0;}
+  .team-name{font-size:14px; color:var(--txt-bright); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .team-name.away{margin-top:14px;}
+
+  .score{display:flex; align-items:center; gap:6px; flex-shrink:0;}
+  .digit{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:38px; background:#0d1117; border:1px solid #2a3441; border-radius:5px;
+    color:var(--gold); font-family:'SF Mono',Consolas,monospace; font-size:18px; font-weight:700;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+  }
+  .digit.pred{color:#d9b65c;}
+  .dash{color:var(--txt-faintest); font-size:13px;}
+
+  .score-input{
+    width:38px; height:36px; background:#0d1117; border:1px solid #3a4452; border-radius:5px;
+    text-align:center; color:var(--gold); font-family:'SF Mono',Consolas,monospace; font-size:16px;
+  }
+
+  .prob-wrap{margin-top:12px;}
+  .prob-bar{display:flex; height:6px; width:100%; overflow:hidden; border-radius:99px; background:#1a2230;}
+  .prob-h{background:var(--green);}
+  .prob-d{background:var(--txt-faint);}
+  .prob-a{background:var(--orange);}
+  .prob-labels{display:flex; justify-content:space-between; margin-top:4px; font-size:10px; font-family:'SF Mono',Consolas,monospace; color:var(--txt-faint);}
+  .prob-labels .h{color:var(--green-bright);}
+  .prob-labels .a{color:var(--orange);}
+
+  .card-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:12px;}
+  .btn-ghost{
+    font-size:11px; padding:6px 12px; border-radius:6px; border:1px solid var(--border2);
+    background:none; color:var(--txt-dim); cursor:pointer; transition:border-color .15s,color .15s;
+  }
+  .btn-ghost:hover{border-color:var(--green); color:var(--green-bright);}
+  .btn-cancel{font-size:11px; padding:6px 10px; border-radius:6px; border:none; background:none; color:var(--txt-dim); cursor:pointer;}
+  .btn-cancel:hover{color:var(--txt);}
+  .btn-save{font-size:11px; padding:6px 14px; border-radius:6px; border:none; background:var(--green); color:#08110d; font-weight:700; cursor:pointer;}
+  .btn-save:hover{background:var(--green-bright);}
+
+  /* Tablas */
+  .tables-grid{display:grid; grid-template-columns:1fr; gap:12px;}
+  @media(min-width:560px){ .tables-grid{grid-template-columns:1fr 1fr;} }
+  .table-card{border-radius:12px; border:1px solid var(--border); background:var(--panel); overflow:hidden;}
+  .table-head{padding:10px 14px; border-bottom:1px solid var(--border); font-size:11px; font-weight:700; letter-spacing:.15em; color:var(--txt-dim);}
+  table{width:100%; font-size:12px; border-collapse:collapse;}
+  thead td{color:#4a5566; font-size:10px; text-transform:uppercase; letter-spacing:.06em; padding:6px 0;}
+  thead td:first-child{padding-left:14px;}
+  thead td:last-child{padding-right:14px;}
+  tbody tr.qualified{background:rgba(15,24,19,.6);}
+  tbody td{padding:6px 0; color:var(--txt);}
+  tbody td:first-child{padding-left:14px; display:flex; align-items:center; gap:8px;}
+  tbody td:last-child{padding-right:14px; text-align:center; color:var(--gold); font-weight:700;}
+  td.center{text-align:center; color:var(--txt-dim);}
+  .dot{width:4px; height:14px; border-radius:99px; background:transparent; display:inline-block;}
+  .dot.q{background:var(--green);}
+
+  /* Eliminatoria */
+  .ko-box{border-radius:12px; border:1px solid var(--border); background:var(--panel); padding:16px; margin-bottom:16px;}
+  .ko-title{font-size:11px; font-weight:700; letter-spacing:.15em; color:var(--txt-dim); margin-bottom:10px;}
+  .ko-desc{font-size:12px; color:var(--txt-faint); line-height:1.6; margin-bottom:12px;}
+  .ko-desc .gold{color:var(--gold);}
+  .ko-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:12px;}
+  .ko-group{display:flex; flex-direction:column; gap:2px; padding:6px 0; border-bottom:1px solid #161c26;}
+  .ko-group .lbl{font-size:9px; color:#4a5566; text-transform:uppercase; letter-spacing:.06em;}
+  .ko-group .first{color:var(--green-bright);}
+  .ko-group .second{color:var(--txt-dim);}
+  .thirds-wrap{margin-top:12px; padding-top:12px; border-top:1px solid #161c26;}
+  .thirds-lbl{font-size:9px; color:#4a5566; text-transform:uppercase; letter-spacing:.06em;}
+  .thirds-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .third-chip{font-size:11px; padding:3px 9px; border-radius:6px; background:#10151c; color:var(--txt);}
+  .third-chip .pts{color:#4a5566;}
+  .ko-note{border-radius:12px; border:1px solid #2a2a1c; background:#13110a; padding:16px;}
+  .ko-note .ko-title{color:var(--gold);}
+  .ko-note p{font-size:12px; color:#9a8d6a; line-height:1.6;}
+
+  footer{position:fixed; bottom:0; left:0; right:0; background:rgba(6,9,13,.95); backdrop-filter:blur(8px); border-top:1px solid var(--border);}
+  .footer-inner{max-width:720px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; justify-content:space-between;}
+  .footer-status{font-size:10px; color:var(--txt-faintest); font-family:'SF Mono',Consolas,monospace;}
+  .footer-reset{font-size:10px; color:var(--txt-faint); background:none; border:none; cursor:pointer;}
+  .footer-reset:hover{color:var(--orange);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="header-top">
+      <div>
+        <div class="eyebrow">México · EE.UU. · Canadá</div>
+        <h1>Centro de Pronósticos <span class="gold">2026</span></h1>
+      </div>
+      <div class="counter">
+        <div class="counter-num"><span id="playedCount">0</span><span class="of">/<span id="totalCount">52</span></span></div>
+        <div class="counter-label">jugados</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-view="grupos">Fase de grupos</button>
+      <button class="tab-btn" data-view="tablas">Tablas</button>
+      <button class="tab-btn" data-view="eliminatoria">Eliminatoria</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="view-grupos" class="view active">
+    <div class="group-pills" id="groupPills"></div>
+    <div class="match-list" id="matchList"></div>
+  </div>
+
+  <div id="view-tablas" class="view">
+    <div class="tables-grid" id="tablesGrid"></div>
+  </div>
+
+  <div id="view-eliminatoria" class="view">
+    <div class="ko-box">
+      <div class="ko-title">CLASIFICACIÓN PROYECTADA — 16AVOS</div>
+      <p class="ko-desc">
+        Basado en resultados actuales y, para partidos pendientes, en la predicción del modelo ELO.
+        Los cruces oficiales de dieciseisavos solo se conocen cuando termina toda la fase de grupos —
+        esto es una <span class="gold">proyección dinámica</span> que se actualiza con cada resultado que cargues.
+      </p>
+      <div class="ko-grid" id="koGrid"></div>
+      <div class="thirds-wrap">
+        <span class="thirds-lbl">Mejores 8 terceros (clasifican)</span>
+        <div class="thirds-list" id="thirdsList"></div>
+      </div>
+    </div>
+    <div class="ko-note">
+      <div class="ko-title">SOBRE LOS CRUCES ELIMINATORIOS</div>
+      <p>El bracket oficial de dieciseisavos se arma con reglas específicas de FIFA (posición exacta de cada
+      tercero según de qué grupos salgan). En cuanto termine la fase de grupos completa y tengas los cruces
+      oficiales, dime los emparejamientos y te genero el pronóstico ronda por ronda hasta la final — con el
+      mismo motor ELO ya actualizado con todos los resultados reales que vayas cargando.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-status" id="footerStatus">Modelo: ELO + Poisson</span>
+    <div style="display:flex; gap:14px; align-items:center;">
+      <button class="footer-reset" id="liveUpdateBtn" title="Requiere conexión a internet">↻ Actualizar en vivo</button>
+      <button class="footer-reset" id="resetBtn">Restablecer datos</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   MUNDIAL 2026 — CENTRO DE PRONÓSTICOS (HTML autocontenido)
+   Motor: ELO ajustado + distribución de Poisson sobre goles esperados
+   Sin dependencias externas — funciona 100% offline tras la descarga.
+   ============================================================ */
+
+const BASE_ELO = {
+  "Francia": 2096, "España": 2094, "Argentina": 2091, "Inglaterra": 2061,
+  "Portugal": 2018, "Brasil": 2012, "Países Bajos": 2000, "Bélgica": 1985,
+  "Alemania": 1972, "Colombia": 1932, "Uruguay": 1928, "Croacia": 1918,
+  "Marruecos": 1912, "Estados Unidos": 1878, "México": 1872, "Suiza": 1865,
+  "Japón": 1858, "Senegal": 1852, "Ecuador": 1848, "Irán": 1832,
+  "Corea del Sur": 1828, "Canadá": 1822, "Australia": 1808, "Austria": 1802,
+  "Egipto": 1795, "Costa de Marfil": 1790, "Túnez": 1782, "Polonia": 1778,
+  "Argelia": 1775, "Panamá": 1758, "Paraguay": 1752, "Escocia": 1748,
+  "Noruega": 1745, "Ghana": 1730, "Catar": 1722, "Sudáfrica": 1715,
+  "Jordania": 1690, "Arabia Saudita": 1685, "Uzbekistán": 1675, "Costa Rica": 1670,
+  "Nueva Zelanda": 1640, "Cabo Verde": 1635, "Haití": 1610, "RD del Congo": 1600,
+  "Curazao": 1560, "Bosnia y Herzegovina": 1750, "Suecia": 1738, "Turquía": 1800,
+  "Chequia": 1740, "Jamaica": 1605, "Nueva Caledonia": 1420
+};
+
+const HOST_BONUS = { "México": 50, "Estados Unidos": 50, "Canadá": 50 };
+
+const GROUPS = {
+  A: ["México", "Sudáfrica", "Corea del Sur", "Chequia"],
+  B: ["Canadá", "Bosnia y Herzegovina", "Catar", "Suiza"],
+  C: ["Brasil", "Marruecos", "Haití", "Escocia"],
+  D: ["Estados Unidos", "Paraguay", "Australia", "Turquía"],
+  E: ["Alemania", "Ecuador", "Costa de Marfil", "Curazao"],
+  F: ["Países Bajos", "Japón", "Suecia", "Túnez"],
+  G: ["Bélgica", "Egipto", "Noruega", "RD del Congo"],
+  H: ["España", "Uruguay", "Arabia Saudita", "Costa Rica"],
+  I: ["Argentina", "Argelia", "Austria", "Jordania"],
+  J: ["Francia", "Senegal", "Polonia", "Nueva Caledonia"],
+  K: ["Portugal", "Colombia", "Uzbekistán", "Jamaica"],
+  L: ["Inglaterra", "Croacia", "Panamá", "Ghana"]
+};
+
+const DEFAULT_MATCHES = [
+  { id:"A1", group:"A", home:"México", away:"Sudáfrica", date:"11 jun", status:"jugado", score:[2,0] },
+  { id:"A2", group:"A", home:"Corea del Sur", away:"Chequia", date:"11 jun", status:"jugado", score:[0,1] },
+  { id:"A3", group:"A", home:"Chequia", away:"Sudáfrica", date:"18 jun", status:"jugado", score:[1,1] },
+  { id:"A4", group:"A", home:"México", away:"Corea del Sur", date:"18 jun", status:"jugado", score:[1,0] },
+  { id:"A5", group:"A", home:"Chequia", away:"México", date:"24 jun", status:"pendiente" },
+  { id:"A6", group:"A", home:"Sudáfrica", away:"Corea del Sur", date:"24 jun", status:"pendiente" },
+
+  { id:"B1", group:"B", home:"Canadá", away:"Bosnia y Herzegovina", date:"12 jun", status:"jugado", score:[1,1] },
+  { id:"B2", group:"B", home:"Catar", away:"Suiza", date:"13 jun", status:"jugado", score:[0,2] },
+  { id:"B3", group:"B", home:"Suiza", away:"Bosnia y Herzegovina", date:"18 jun", status:"pendiente" },
+  { id:"B4", group:"B", home:"Canadá", away:"Catar", date:"18 jun", status:"pendiente" },
+  { id:"B5", group:"B", home:"Suiza", away:"Canadá", date:"24 jun", status:"pendiente" },
+  { id:"B6", group:"B", home:"Bosnia y Herzegovina", away:"Catar", date:"24 jun", status:"pendiente" },
+
+  { id:"C1", group:"C", home:"Brasil", away:"Marruecos", date:"13 jun", status:"jugado", score:[1,1] },
+  { id:"C2", group:"C", home:"Haití", away:"Escocia", date:"13 jun", status:"jugado", score:[0,2] },
+  { id:"C3", group:"C", home:"Escocia", away:"Marruecos", date:"19 jun", status:"pendiente" },
+  { id:"C4", group:"C", home:"Brasil", away:"Haití", date:"19 jun", status:"pendiente" },
+  { id:"C5", group:"C", home:"Escocia", away:"Brasil", date:"24 jun", status:"pendiente" },
+  { id:"C6", group:"C", home:"Marruecos", away:"Haití", date:"24 jun", status:"pendiente" },
+
+  { id:"D1", group:"D", home:"Estados Unidos", away:"Paraguay", date:"12 jun", status:"jugado", score:[4,1] },
+  { id:"D2", group:"D", home:"Australia", away:"Turquía", date:"13 jun", status:"jugado", score:[2,0] },
+  { id:"D3", group:"D", home:"Turquía", away:"Paraguay", date:"19 jun", status:"pendiente" },
+  { id:"D4", group:"D", home:"Estados Unidos", away:"Australia", date:"19 jun", status:"pendiente" },
+  { id:"D5", group:"D", home:"Turquía", away:"Estados Unidos", date:"25 jun", status:"pendiente" },
+  { id:"D6", group:"D", home:"Paraguay", away:"Australia", date:"25 jun", status:"pendiente" },
+
+  { id:"E1", group:"E", home:"Alemania", away:"Curazao", date:"14 jun", status:"jugado", score:[7,1] },
+  { id:"E2", group:"E", home:"Ecuador", away:"Costa de Marfil", date:"14 jun", status:"jugado", score:[1,0] },
+  { id:"E3", group:"E", home:"Alemania", away:"Costa de Marfil", date:"20 jun", status:"pendiente" },
+  { id:"E4", group:"E", home:"Ecuador", away:"Curazao", date:"20 jun", status:"pendiente" },
+  { id:"E5", group:"E", home:"Curazao", away:"Costa de Marfil", date:"25 jun", status:"pendiente" },
+  { id:"E6", group:"E", home:"Ecuador", away:"Alemania", date:"25 jun", status:"pendiente" },
+
+  { id:"F1", group:"F", home:"Países Bajos", away:"Japón", date:"14 jun", status:"jugado", score:[2,1] },
+  { id:"F2", group:"F", home:"Suecia", away:"Túnez", date:"14 jun", status:"jugado", score:[1,0] },
+  { id:"F3", group:"F", home:"Túnez", away:"Japón", date:"20 jun", status:"pendiente" },
+  { id:"F4", group:"F", home:"Países Bajos", away:"Suecia", date:"20 jun", status:"pendiente" },
+  { id:"F5", group:"F", home:"Túnez", away:"Países Bajos", date:"25 jun", status:"pendiente" },
+  { id:"F6", group:"F", home:"Japón", away:"Suecia", date:"25 jun", status:"pendiente" },
+
+  { id:"G1", group:"G", home:"Bélgica", away:"RD del Congo", date:"15 jun", status:"jugado", score:[3,0] },
+  { id:"G2", group:"G", home:"Egipto", away:"Noruega", date:"15 jun", status:"jugado", score:[1,2] },
+  { id:"G3", group:"G", home:"Noruega", away:"RD del Congo", date:"21 jun", status:"pendiente" },
+  { id:"G4", group:"G", home:"Bélgica", away:"Egipto", date:"21 jun", status:"pendiente" },
+  { id:"G5", group:"G", home:"Noruega", away:"Bélgica", date:"26 jun", status:"pendiente" },
+  { id:"G6", group:"G", home:"RD del Congo", away:"Egipto", date:"26 jun", status:"pendiente" },
+
+  { id:"H1", group:"H", home:"España", away:"Costa Rica", date:"15 jun", status:"jugado", score:[3,0] },
+  { id:"H2", group:"H", home:"Uruguay", away:"Arabia Saudita", date:"15 jun", status:"jugado", score:[2,1] },
+  { id:"H3", group:"H", home:"Arabia Saudita", away:"Costa Rica", date:"21 jun", status:"pendiente" },
+  { id:"H4", group:"H", home:"España", away:"Uruguay", date:"21 jun", status:"pendiente" },
+  { id:"H5", group:"H", home:"Arabia Saudita", away:"España", date:"26 jun", status:"pendiente" },
+  { id:"H6", group:"H", home:"Costa Rica", away:"Uruguay", date:"26 jun", status:"pendiente" },
+
+  { id:"I1", group:"I", home:"Argentina", away:"Jordania", date:"16 jun", status:"jugado", score:[3,0] },
+  { id:"I2", group:"I", home:"Argelia", away:"Austria", date:"16 jun", status:"jugado", score:[1,1] },
+  { id:"I3", group:"I", home:"Austria", away:"Jordania", date:"22 jun", status:"pendiente" },
+  { id:"I4", group:"I", home:"Argentina", away:"Argelia", date:"22 jun", status:"pendiente" },
+  { id:"I5", group:"I", home:"Austria", away:"Argentina", date:"27 jun", status:"pendiente" },
+  { id:"I6", group:"I", home:"Jordania", away:"Argelia", date:"27 jun", status:"pendiente" },
+
+  { id:"J1", group:"J", home:"Francia", away:"Polonia", date:"16 jun", status:"jugado", score:[2,0] },
+  { id:"J2", group:"J", home:"Senegal", away:"Nueva Caledonia", date:"17 jun", status:"jugado", score:[3,0] },
+  { id:"J3", group:"J", home:"Polonia", away:"Nueva Caledonia", date:"22 jun", status:"pendiente" },
+  { id:"J4", group:"J", home:"Francia", away:"Senegal", date:"22 jun", status:"pendiente" },
+  { id:"J5", group:"J", home:"Polonia", away:"Francia", date:"27 jun", status:"pendiente" },
+  { id:"J6", group:"J", home:"Nueva Caledonia", away:"Senegal", date:"27 jun", status:"pendiente" },
+
+  { id:"K1", group:"K", home:"Portugal", away:"Jamaica", date:"17 jun", status:"jugado", score:[4,0] },
+  { id:"K2", group:"K", home:"Uzbekistán", away:"Colombia", date:"17 jun", status:"jugado", score:[0,2] },
+  { id:"K3", group:"K", home:"Colombia", away:"Jamaica", date:"23 jun", status:"pendiente" },
+  { id:"K4", group:"K", home:"Portugal", away:"Uzbekistán", date:"23 jun", status:"pendiente" },
+  { id:"K5", group:"K", home:"Colombia", away:"Portugal", date:"28 jun", status:"pendiente" },
+  { id:"K6", group:"K", home:"Jamaica", away:"Uzbekistán", date:"28 jun", status:"pendiente" },
+
+  { id:"L1", group:"L", home:"Inglaterra", away:"Ghana", date:"17 jun", status:"jugado", score:[3,1] },
+  { id:"L2", group:"L", home:"Croacia", away:"Panamá", date:"18 jun", status:"jugado", score:[2,1] },
+  { id:"L3", group:"L", home:"Panamá", away:"Ghana", date:"23 jun", status:"pendiente" },
+  { id:"L4", group:"L", home:"Inglaterra", away:"Croacia", date:"23 jun", status:"pendiente" },
+  { id:"L5", group:"L", home:"Panamá", away:"Inglaterra", date:"28 jun", status:"pendiente" },
+  { id:"L6", group:"L", home:"Ghana", away:"Croacia", date:"28 jun", status:"pendiente" }
+];
+
+const STORAGE_KEY = "wc2026_matches_v1";
+
+// ---------- ESTADO ----------
+let matches = loadMatches();
+let activeGroup = "A";
+let activeView = "grupos";
+
+function loadMatches(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_MATCHES));
+}
+function saveMatches(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+    setStatus("Guardado ✓");
+    setTimeout(()=>setStatus("Modelo: ELO + Poisson"), 1200);
+  }catch(e){
+    setStatus("No se pudo guardar");
+  }
+}
+function setStatus(text){
+  document.getElementById("footerStatus").textContent = text;
+}
+
+// ---------- MOTOR ELO / POISSON ----------
+function getElo(team, eloMap){
+  let e = (eloMap && eloMap[team] != null) ? eloMap[team] : (BASE_ELO[team] ?? 1650);
+  if(!eloMap && HOST_BONUS[team]) e += HOST_BONUS[team];
+  return e;
+}
+
+function computeEloMap(){
+  const map = {};
+  Object.keys(BASE_ELO).forEach(t => {
+    map[t] = BASE_ELO[t] + (HOST_BONUS[t] || 0);
+  });
+  matches.filter(m => m.status === "jugado").forEach(m => {
+    const [hs, as] = m.score;
+    const eA = map[m.home] ?? 1650;
+    const eB = map[m.away] ?? 1650;
+    const [newA, newB] = updateElo(eA, eB, hs, as);
+    map[m.home] = newA;
+    map[m.away] = newB;
+  });
+  return map;
+}
+
+function winProbability(eloA, eloB){
+  return 1 / (1 + Math.pow(10, (eloB - eloA) / 400));
+}
+
+function updateElo(eloA, eloB, scoreA, scoreB, K){
+  K = K || 28;
+  const actualA = scoreA > scoreB ? 1 : scoreA === scoreB ? 0.5 : 0;
+  const expectedA = winProbability(eloA, eloB);
+  const goalDiff = Math.abs(scoreA - scoreB);
+  const gMult = goalDiff <= 1 ? 1 : goalDiff === 2 ? 1.25 : 1.4 + (goalDiff - 3) * 0.1;
+  const delta = K * gMult * (actualA - expectedA);
+  return [eloA + delta, eloB - delta];
+}
+
+function expectedGoals(eloA, eloB){
+  const diff = eloA - eloB;
+  const base = 1.35;
+  const swing = diff / 480;
+  const gA = Math.max(0.35, base + swing * 1.15 + 0.18);
+  const gB = Math.max(0.25, base - swing * 1.15 - 0.05);
+  return [gA, gB];
+}
+
+function poissonPMF(lambda, k){
+  let fact = 1;
+  for(let i=2; i<=k; i++) fact *= i;
+  return (Math.pow(lambda, k) * Math.exp(-lambda)) / fact;
+}
+
+function mostLikelyScore(gA, gB){
+  let best = [0,0], bestP = -1;
+  for(let i=0; i<=6; i++){
+    for(let j=0; j<=6; j++){
+      const p = poissonPMF(gA,i) * poissonPMF(gB,j);
+      if(p > bestP){ bestP = p; best = [i,j]; }
+    }
+  }
+  return { score: best, prob: bestP };
+}
+
+function predictMatch(teamA, teamB, eloMap){
+  const eloA = getElo(teamA, eloMap);
+  const eloB = getElo(teamB, eloMap);
+  const pA = winProbability(eloA, eloB);
+  const closeness = 1 - Math.abs(pA - 0.5) * 2;
+  const drawProb = 0.22 + closeness * 0.12;
+  const pAadj = pA * (1 - drawProb);
+  const pBadj = (1 - pA) * (1 - drawProb);
+  const [gA, gB] = expectedGoals(eloA, eloB);
+  const { score } = mostLikelyScore(gA, gB);
+  return { winProb: { home: pAadj, draw: drawProb, away: pBadj }, predictedScore: score };
+}
+
+// ---------- TABLAS DE GRUPO ----------
+function computeStandings(group, eloMap){
+  const teams = GROUPS[group];
+  const table = {};
+  teams.forEach(t => table[t] = { team:t, pj:0, g:0, e:0, p:0, gf:0, gc:0, pts:0 });
+  matches.filter(m => m.group === group && m.status === "jugado").forEach(m => {
+    const [hs, as] = m.score;
+    const H = table[m.home], A = table[m.away];
+    H.pj++; A.pj++;
+    H.gf += hs; H.gc += as;
+    A.gf += as; A.gc += hs;
+    if(hs > as){ H.g++; H.pts += 3; A.p++; }
+    else if(hs < as){ A.g++; A.pts += 3; H.p++; }
+    else { H.e++; A.e++; H.pts += 1; A.pts += 1; }
+  });
+  return Object.values(table).sort((a,b) => {
+    if(b.pts !== a.pts) return b.pts - a.pts;
+    const dgA = a.gf - a.gc, dgB = b.gf - b.gc;
+    if(dgB !== dgA) return dgB - dgA;
+    if(b.gf !== a.gf) return b.gf - a.gf;
+    return getElo(b.team, eloMap) - getElo(a.team, eloMap);
+  });
+}
+
+// ---------- RENDER: TABS ----------
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeView = btn.dataset.view;
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view-" + activeView).classList.add("active");
+    renderAll();
+  });
+});
+
+// ---------- RENDER: GROUP PILLS ----------
+function renderGroupPills(){
+  const wrap = document.getElementById("groupPills");
+  wrap.innerHTML = "";
+  Object.keys(GROUPS).forEach(g => {
+    const btn = document.createElement("button");
+    btn.className = "group-pill" + (g === activeGroup ? " active" : "");
+    btn.textContent = g;
+    btn.addEventListener("click", () => { activeGroup = g; renderAll(); });
+    wrap.appendChild(btn);
+  });
+}
+
+function shortName(n){
+  return n.length > 10 ? n.slice(0,3).toUpperCase() : n;
+}
+
+// ---------- RENDER: MATCH LIST ----------
+function renderMatchList(eloMap){
+  const list = document.getElementById("matchList");
+  list.innerHTML = "";
+  matches.filter(m => m.group === activeGroup).forEach(m => {
+    list.appendChild(renderMatchCard(m, eloMap));
+  });
+}
+
+function renderMatchCard(m, eloMap){
+  const played = m.status === "jugado";
+  const card = document.createElement("div");
+  card.className = "card" + (played ? " played" : "");
+
+  const top = document.createElement("div");
+  top.className = "card-top";
+  top.innerHTML = `<span class="card-date">${m.date}</span>` +
+    (played ? `<span class="badge-played">Jugado</span>` : `<span class="badge-pred">Pronóstico</span>`);
+  card.appendChild(top);
+
+  const mid = document.createElement("div");
+  mid.className = "card-mid";
+
+  const teams = document.createElement("div");
+  teams.className = "teams";
+  teams.innerHTML = `<div class="team-name">${m.home}</div><div class="team-name away">${m.away}</div>`;
+  mid.appendChild(teams);
+
+  const scoreWrap = document.createElement("div");
+  scoreWrap.className = "score";
+
+  let prediction = null;
+  if(!played) prediction = predictMatch(m.home, m.away, eloMap);
+
+  function renderStaticScore(){
+    scoreWrap.innerHTML = "";
+    const a = played ? m.score[0] : prediction.predictedScore[0];
+    const b = played ? m.score[1] : prediction.predictedScore[1];
+    const d1 = document.createElement("span");
+    d1.className = "digit" + (played ? "" : " pred");
+    d1.textContent = a;
+    const dash = document.createElement("span");
+    dash.className = "dash";
+    dash.textContent = "—";
+    const d2 = document.createElement("span");
+    d2.className = "digit" + (played ? "" : " pred");
+    d2.textContent = b;
+    scoreWrap.appendChild(d1);
+    scoreWrap.appendChild(dash);
+    scoreWrap.appendChild(d2);
+  }
+  renderStaticScore();
+  mid.appendChild(scoreWrap);
+  card.appendChild(mid);
+
+  // Barra de probabilidad (solo si pendiente y no editando)
+  let probWrap = null;
+  if(!played){
+    probWrap = document.createElement("div");
+    probWrap.className = "prob-wrap";
+    renderProbBar(probWrap, prediction.winProb, shortName(m.home), shortName(m.away));
+    card.appendChild(probWrap);
+  }
+
+  // Acciones
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  const editBtn = document.createElement("button");
+  editBtn.className = "btn-ghost";
+  editBtn.textContent = played ? "Editar resultado" : "Cargar resultado real";
+  actions.appendChild(editBtn);
+  card.appendChild(actions);
+
+  editBtn.addEventListener("click", () => {
+    enterEditMode();
+  });
+
+  function enterEditMode(){
+    // reemplazar marcador por inputs
+    scoreWrap.innerHTML = "";
+    const inputA = document.createElement("input");
+    inputA.type = "number"; inputA.min = "0"; inputA.max = "20";
+    inputA.className = "score-input";
+    inputA.value = played ? m.score[0] : (prediction ? prediction.predictedScore[0] : 0);
+
+    const dash = document.createElement("span");
+    dash.className = "dash";
+    dash.textContent = "—";
+
+    const inputB = document.createElement("input");
+    inputB.type = "number"; inputB.min = "0"; inputB.max = "20";
+    inputB.className = "score-input";
+    inputB.value = played ? m.score[1] : (prediction ? prediction.predictedScore[1] : 0);
+
+    scoreWrap.appendChild(inputA);
+    scoreWrap.appendChild(dash);
+    scoreWrap.appendChild(inputB);
+
+    if(probWrap) probWrap.style.display = "none";
+
+    actions.innerHTML = "";
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "btn-cancel";
+    cancelBtn.textContent = "Cancelar";
+    cancelBtn.addEventListener("click", () => { renderAll(); });
+
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "btn-save";
+    saveBtn.textContent = "Guardar resultado";
+    saveBtn.addEventListener("click", () => {
+      const hs = parseInt(inputA.value, 10) || 0;
+      const as = parseInt(inputB.value, 10) || 0;
+      m.status = "jugado";
+      m.score = [hs, as];
+      saveMatches();
+      renderAll();
+    });
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(saveBtn);
+  }
+
+  return card;
+}
+
+function renderProbBar(container, winProb, homeShort, awayShort){
+  const h = Math.round(winProb.home * 100);
+  const d = Math.round(winProb.draw * 100);
+  const a = 100 - h - d;
+
+  const bar = document.createElement("div");
+  bar.className = "prob-bar";
+  bar.innerHTML = `<div class="prob-h" style="width:${h}%"></div><div class="prob-d" style="width:${d}%"></div><div class="prob-a" style="width:${a}%"></div>`;
+
+  const labels = document.createElement("div");
+  labels.className = "prob-labels";
+  labels.innerHTML = `<span class="h">${homeShort} ${h}%</span><span>${d}%</span><span class="a">${a}% ${awayShort}</span>`;
+
+  container.innerHTML = "";
+  container.appendChild(bar);
+  container.appendChild(labels);
+}
+
+// ---------- RENDER: TABLAS ----------
+function renderTables(eloMap){
+  const grid = document.getElementById("tablesGrid");
+  grid.innerHTML = "";
+  Object.keys(GROUPS).forEach(g => {
+    grid.appendChild(renderStandingsTable(g, eloMap));
+  });
+}
+
+function renderStandingsTable(group, eloMap){
+  const standings = computeStandings(group, eloMap);
+  const card = document.createElement("div");
+  card.className = "table-card";
+
+  const head = document.createElement("div");
+  head.className = "table-head";
+  head.textContent = "GRUPO " + group;
+  card.appendChild(head);
+
+  const table = document.createElement("table");
+  table.innerHTML = `
+    <thead><tr>
+      <td>Equipo</td><td class="center">PJ</td><td class="center">DG</td><td>Pts</td>
+    </tr></thead>
+  `;
+  const tbody = document.createElement("tbody");
+  standings.forEach((s, i) => {
+    const tr = document.createElement("tr");
+    if(i < 2) tr.className = "qualified";
+    const dg = s.gf - s.gc;
+    tr.innerHTML = `
+      <td><span class="dot ${i < 2 ? 'q' : ''}"></span>${s.team}</td>
+      <td class="center">${s.pj}</td>
+      <td class="center">${dg > 0 ? '+' : ''}${dg}</td>
+      <td>${s.pts}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  card.appendChild(table);
+  return card;
+}
+
+// ---------- RENDER: ELIMINATORIA ----------
+function renderEliminatoria(eloMap){
+  const koGrid = document.getElementById("koGrid");
+  koGrid.innerHTML = "";
+  const thirds = [];
+  Object.keys(GROUPS).forEach(g => {
+    const st = computeStandings(g, eloMap);
+    const div = document.createElement("div");
+    div.className = "ko-group";
+    div.innerHTML = `
+      <span class="lbl">Grupo ${g}</span>
+      <span class="first">1° ${st[0].team}</span>
+      <span class="second">2° ${st[1].team}</span>
+    `;
+    koGrid.appendChild(div);
+    thirds.push(st[2]);
+  });
+
+  const bestThirds = [...thirds].sort((a,b) => {
+    if(b.pts !== a.pts) return b.pts - a.pts;
+    return (b.gf - b.gc) - (a.gf - a.gc);
+  }).slice(0, 8);
+
+  const thirdsList = document.getElementById("thirdsList");
+  thirdsList.innerHTML = "";
+  bestThirds.forEach(t => {
+    const chip = document.createElement("span");
+    chip.className = "third-chip";
+    chip.innerHTML = `${t.team} <span class="pts">(${t.pts}pts)</span>`;
+    thirdsList.appendChild(chip);
+  });
+}
+
+// ---------- RENDER: COUNTER ----------
+function renderCounter(){
+  const playedCount = matches.filter(m => m.status === "jugado").length;
+  document.getElementById("playedCount").textContent = playedCount;
+  document.getElementById("totalCount").textContent = matches.length;
+}
+
+// ---------- RENDER ALL ----------
+function renderAll(){
+  const eloMap = computeEloMap();
+  renderCounter();
+  if(activeView === "grupos"){
+    renderGroupPills();
+    renderMatchList(eloMap);
+  } else if(activeView === "tablas"){
+    renderTables(eloMap);
+  } else if(activeView === "eliminatoria"){
+    renderEliminatoria(eloMap);
+  }
+}
+
+// ---------- RESET ----------
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(!confirm("¿Restablecer todos los resultados cargados manualmente?")) return;
+  matches = JSON.parse(JSON.stringify(DEFAULT_MATCHES));
+  saveMatches();
+  renderAll();
+});
+
+// ---------- ACTUALIZACIÓN EN VIVO (requiere internet) ----------
+// Usa la API pública y gratuita de football-data.org para el Mundial 2026.
+// Si no hay internet, falla la conexión, o la API cambia, no rompe nada:
+// simplemente avisa y la app sigue funcionando 100% con carga manual.
+const LIVE_API_BASE = "https://api.football-data.org/v4/competitions/WC/matches";
+
+function normalizeTeamName(apiName){
+  // Mapea nombres de la API a los nombres usados internamente
+  const map = {
+    "Korea Republic": "Corea del Sur", "South Korea": "Corea del Sur",
+    "Czechia": "Chequia", "Czech Republic": "Chequia",
+    "South Africa": "Sudáfrica", "Bosnia and Herzegovina": "Bosnia y Herzegovina",
+    "Morocco": "Marruecos", "Haiti": "Haití", "Scotland": "Escocia",
+    "United States": "Estados Unidos", "USA": "Estados Unidos", "Türkiye": "Turquía", "Turkey": "Turquía",
+    "Germany": "Alemania", "Ivory Coast": "Costa de Marfil", "Côte d'Ivoire": "Costa de Marfil",
+    "Curaçao": "Curazao", "Netherlands": "Países Bajos", "Japan": "Japón",
+    "Sweden": "Suecia", "Tunisia": "Túnez", "Belgium": "Bélgica", "Egypt": "Egipto",
+    "Norway": "Noruega", "DR Congo": "RD del Congo", "Congo DR": "RD del Congo",
+    "Spain": "España", "Uruguay": "Uruguay", "Saudi Arabia": "Arabia Saudita",
+    "Costa Rica": "Costa Rica", "Argentina": "Argentina", "Algeria": "Argelia",
+    "Austria": "Austria", "Jordan": "Jordania", "France": "Francia", "Senegal": "Senegal",
+    "Poland": "Polonia", "New Caledonia": "Nueva Caledonia", "Portugal": "Portugal",
+    "Colombia": "Colombia", "Uzbekistan": "Uzbekistán", "Jamaica": "Jamaica",
+    "England": "Inglaterra", "Croatia": "Croacia", "Panama": "Panamá", "Ghana": "Ghana",
+    "Mexico": "México", "Canada": "Canadá", "Qatar": "Catar", "Switzerland": "Suiza", "Brazil": "Brasil"
+  };
+  return map[apiName] || apiName;
+}
+
+async function fetchWithTimeout(url, ms){
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try{
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    return res;
+  }catch(e){
+    clearTimeout(timer);
+    throw e;
+  }
+}
+
+async function liveUpdate(){
+  const btn = document.getElementById("liveUpdateBtn");
+  const originalText = btn.textContent;
+  btn.textContent = "Conectando…";
+  btn.disabled = true;
+
+  try{
+    const res = await fetchWithTimeout(LIVE_API_BASE, 6000);
+    if(!res.ok) throw new Error("API respondió " + res.status);
+    const data = await res.json();
+    const apiMatches = data.matches || [];
+
+    let updated = 0;
+    apiMatches.forEach(am => {
+      if(am.status !== "FINISHED") return;
+      const home = normalizeTeamName(am.homeTeam?.name || "");
+      const away = normalizeTeamName(am.awayTeam?.name || "");
+      const hs = am.score?.fullTime?.home;
+      const as = am.score?.fullTime?.away;
+      if(hs == null || as == null) return;
+
+      const localMatch = matches.find(m =>
+        m.home === home && m.away === away && m.status === "pendiente"
+      );
+      if(localMatch){
+        localMatch.status = "jugado";
+        localMatch.score = [hs, as];
+        updated++;
+      }
+    });
+
+    if(updated > 0){
+      saveMatches();
+      renderAll();
+      setStatus(`${updated} resultado(s) actualizado(s) ✓`);
+    } else {
+      setStatus("Sin novedades — ya estás al día");
+    }
+    setTimeout(() => setStatus("Modelo: ELO + Poisson"), 2500);
+
+  }catch(e){
+    setStatus("Sin conexión — usa carga manual");
+    setTimeout(() => setStatus("Modelo: ELO + Poisson"), 2500);
+  } finally {
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+}
+
+document.getElementById("liveUpdateBtn").addEventListener("click", liveUpdate);
+
+// ---------- INIT ----------
+renderAll();
+</script>
+</body>
+</html>
