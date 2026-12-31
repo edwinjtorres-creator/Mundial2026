@@ -65,3 +65,38 @@ python -m quantlab paper   # ejecutar cada día después de las 00:00 UTC
   por debajo de lo esperado (0,93).
 - Criterio antes de usar dinero real: al menos 6 meses de papel con la estrategia invertida una parte relevante
   del tiempo, sin degradación. Si la señal sigue en efectivo, el reloj de la prueba no avanza.
+
+## Ronda 3: más instrumentos
+
+### ¿Añadir monedas a la estrategia cripto?
+
+La versión en papel queda **congelada**. Como prueba de robustez, cambiando solo el tamaño del universo:
+
+| Universo | Sharpe IS | Sharpe OOS | Caída máx. |
+|---|---|---|---|
+| Top 10 | 1,49 | 1,06 | −49% |
+| Top 15 | 1,31 | 0,77 | −62% |
+| Top 20 (en papel) | 1,59 | 0,93 | −69% |
+| Top 30 | 1,98 | 0,89 | −72% |
+| Top 40 | 2,17 | 0,92 | −74% |
+
+La ventaja no depende de una lista concreta de monedas. Ampliar el universo sube el Sharpe in-sample pero no el
+fuera de muestra, y aumenta la caída. No se cambia nada: elegir ahora el top 10 sería escoger mirando el periodo de prueba.
+
+### Multi-activo: trend following en acciones, bonos, petróleo y divisas (FRED, 1976–2026)
+
+```bash
+python -m quantlab.macro          # descarga 12 series de FRED
+python -m quantlab.macro_search   # 82 reglas + 7 pruebas
+```
+
+Nasdaq, Nikkei, bonos del Tesoro a 2/10/30 años (retorno total sintético), WTI y 6 divisas frente al USD. Cada activo
+se dimensiona a 10% de volatilidad. In-sample 1976–2005, fuera de muestra 2006–2026.
+
+**Resultado: ninguna regla sobrevive.** Todas las de tendencia fallan la prueba fuera de muestra. El Sharpe del ensemble
+clásico de tendencia por década es 2,56 (1976–85), 1,82, 0,54, 0,20 y −0,18 (2016–26). Sigue funcionando como cobertura
+en crisis (+7,8% en 2008, +4,6% en 2022), pero con estos 12 mercados ya no hay ventaja. La reversión a la media (RSI) en
+índices tampoco pasa.
+
+Limitaciones: índices sin dividendos, petróleo spot (sin roll), divisas sin carry y solo 12 mercados (los fondos de
+futuros usan 50–100). El gas natural spot se excluyó porque no se puede operar así.
