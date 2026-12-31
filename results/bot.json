@@ -1,0 +1,32 @@
+{
+ "nombre": "xs_momentum_btc_regime_ensemble",
+ "datos": "velas diarias Binance spot, cierre 00:00 UTC",
+ "ejecucion": "una vez al día tras el cierre; solo largo, sin apalancamiento",
+ "peso_final": "promedio de los pesos de los 24 miembros",
+ "miembros": [
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,7) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,7) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,7) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,7) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,7) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,7) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,14) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,14) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,14) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,14) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,14) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,14) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,30) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,30) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,30) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,30) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,30) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,30) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,60) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,60) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,60) medido hasta hace 0 días; comprar los 3 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),50); señal = ret(close,60) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),100); señal = ret(close,60) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días",
+  "universo = top20 por volumen 30d (>=90 días cotizando); régimen: close(BTC) > sma(close(BTC),200); señal = ret(close,60) medido hasta hace 0 días; comprar los 5 mejores; peso 1/k cada uno; rebalancear cada 1 días"
+ ]
+}

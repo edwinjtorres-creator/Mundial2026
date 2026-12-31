@@ -1,0 +1,51 @@
+# quantlab — búsqueda honesta de una ventaja (edge) en cripto
+
+Investigación reproducible con datos públicos diarios de Binance spot (2017-08 → 2026-12).
+Universo amplio, **con monedas que colapsaron o fueron retiradas** (LUNA, FTT, SRM, WAVES, ANC, XMR, MATIC...)
+y elegido día a día (top 20 por volumen de 30 días, ≥ 90 días cotizando). Costes: 0,15% por lado.
+In-sample (IS) = 2018–2022 (selección). Fuera de muestra (OOS) = 2023–2026.
+
+```bash
+pip install numpy pandas requests pytest
+python -m quantlab download   # sin clave
+python -m quantlab search     # ronda 1
+python -m quantlab evolve     # ronda 2
+python -m quantlab final      # candidato final + results/report.json + results/bot.json
+python -m quantlab signals    # cartera objetivo para la próxima vela
+python -m pytest tests        # comprueba que no se mira el futuro
+```
+
+## Resultado
+
+**Edge más prometedor:** rotación por *momentum* entre criptos, solo cuando BTC está sobre su media
+(ensemble sin optimizar de 24 reglas; ver `results/bot.json`).
+
+> Cada día, entre las 20 criptos con más volumen: si `close(BTC) > sma(close(BTC), N)`, comprar las
+> k con mayor retorno a n días (n ∈ {7,14,30,60}, k ∈ {3,5}, N ∈ {50,100,200}); si no, efectivo.
+> Se promedian los pesos de las 24 combinaciones.
+
+| | Sharpe IS | Sharpe OOS | CAGR total | Caída máx. |
+|---|---|---|---|---|
+| Estrategia | 1,59 | 0,93 | ~90% | −69% |
+| Top 20 comprar-y-mantener | 0,63 | 0,35 | ~8% | −90% |
+| BTC comprar-y-mantener | 0,67 | 0,82 | ~28% | −77% |
+
+Pruebas: pasa 6 de 7 (OOS, walk-forward, comisiones x2, subuniversos, estabilidad de parámetros, alfa t=3,5).
+**Falla el Deflated Sharpe** con los 805 intentos contados (0,66; pasaría con ≤ ~25 intentos independientes).
+
+## Lo que aprendimos (y desmiente el hype)
+
+1. **La evolución “el hijo vive si supera al padre” sobreajusta.** Subió el Sharpe IS de 1,66 a 2,02
+   y *bajó* el OOS de 1,18 a ~0,7. El ensemble sin optimizar generaliza mejor.
+2. **La ventaja es de colas gordas**: sin los 50 mejores días el Sharpe es ~0. Viene de montar manías
+   (DOGE, SHIB, CHZ, SOL...) y salir en los mercados bajistas (2018, 2022, 2025).
+3. Reversión a la media, Bollinger, RSI, día de la semana: **no sobreviven** en diario con costes.
+4. 2021 domina (+2.550%). Sin esa manía el resultado sería mucho más modesto.
+
+## Advertencias
+
+- Esto **no es asesoramiento financiero**. El OOS 2023–2026 ya se ha mirado; la única prueba limpia es
+  el futuro: operar en papel varios meses antes de arriesgar dinero.
+- Caídas de −50% a −70% son normales en esta estrategia. Dimensiona en consecuencia.
+- El deslizamiento real en días de pump puede superar el supuesto. Retrasar 1 día baja el Sharpe OOS a ~0,7.
+- La lista de monedas candidatas se elaboró hoy: puede faltar alguna moneda muerta relevante.
