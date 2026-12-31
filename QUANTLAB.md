@@ -100,3 +100,39 @@ en crisis (+7,8% en 2008, +4,6% en 2022), pero con estos 12 mercados ya no hay v
 
 Limitaciones: índices sin dividendos, petróleo spot (sin roll), divisas sin carry y solo 12 mercados (los fondos de
 futuros usan 50–100). El gas natural spot se excluyó porque no se puede operar así.
+
+### Cripto: carry de funding (largo spot + corto perpetuo, neutral al precio)
+
+```bash
+python -m quantlab.funding   # funding cada 8h y velas de perpetuos, 72 monedas (data.binance.vision)
+python -m quantlab.carry     # 47 reglas + 7 pruebas
+```
+
+El retorno incluye el funding cobrado y la variación real de la base entre spot y perpetuo, con 1,5 de capital por
+unidad y 0,22% de costes por lado.
+
+| Año | Carry BTC+ETH | Letras del Tesoro 3m |
+|---|---|---|
+| 2020 | 14,2% | 0,4% |
+| 2021 | 25,4% | 0,0% |
+| 2022 | 1,6% | 2,0% |
+| 2023 | 5,4% | 5,1% |
+| 2024 | 8,7% | 5,0% |
+| 2025 | 3,4% | 4,1% |
+| 2026 | 1,7% | 3,8% |
+
+**Resultado: no es un edge hoy.** El Sharpe de 9–13 engaña: mide el riesgo, no la ventaja. Frente a las letras del
+Tesoro, el exceso de 2023 a 2026 es de +0,28% anual, para asumir riesgo de exchange (FTX 2022). Las variantes selectivas
+(entrar solo con funding alto, o las k monedas con más funding) fallan fuera de muestra y con comisiones dobles. Fue una
+gran ventaja en 2020–2021, cuando el funding rendía 22–34% con tipos a 0%.
+
+## Balance tras 934 intentos en total
+
+| Investigación | Intentos | Sobrevive |
+|---|---|---|
+| Cripto, reglas por activo y rotación | 219 + 585 de evolución | Momentum entre criptos con filtro BTC (6/7) |
+| Multi-activo (FRED, 1976–2026) | 82 | Nada |
+| Carry de funding | 47 | Nada (≈ letras del Tesoro) |
+
+El único candidato sigue siendo el que está en papel. Mejora práctica sin coste de investigación: el efectivo de la
+estrategia (≈ 46% del tiempo) puede estar en letras o en un fondo monetario en lugar de parado.
