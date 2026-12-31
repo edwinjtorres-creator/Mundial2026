@@ -5,6 +5,7 @@
   python -m quantlab evolve       # ronda 2: evolución (demuestra el sobreajuste)
   python -m quantlab final        # candidato final: pruebas, results/report.json y results/bot.json
   python -m quantlab signals      # actualiza datos y muestra la cartera objetivo para la próxima vela
+  python -m quantlab paper        # paper trading diario: registra P&L y pesos en results/paper_log.csv
 """
 import sys
 
@@ -27,6 +28,8 @@ def main():
         from .evolve import main as m; m()
     elif cmd == "final":
         from .final import main as m; m()
+    elif cmd == "paper":
+        from .paper import run; run()
     elif cmd == "signals":
         from .data import BROAD, load
         for s in BROAD:

@@ -49,3 +49,19 @@ Pruebas: pasa 6 de 7 (OOS, walk-forward, comisiones x2, subuniversos, estabilida
 - Caídas de −50% a −70% son normales en esta estrategia. Dimensiona en consecuencia.
 - El deslizamiento real en días de pump puede superar el supuesto. Retrasar 1 día baja el Sharpe OOS a ~0,7.
 - La lista de monedas candidatas se elaboró hoy: puede faltar alguna moneda muerta relevante.
+
+## Paper trading (la única prueba limpia)
+
+```bash
+python -m quantlab paper   # ejecutar cada día después de las 00:00 UTC
+```
+
+- Empieza el **2026-12-31**, después de cerrar la investigación. Nada de lo que pase a partir de ahí
+  influyó en el diseño.
+- `results/paper_log.csv` solo se amplía: fecha, P&L del día, comisión, capital, exposición, BTC frente a su SMA100
+  y pesos objetivo. Las filas existentes nunca se reescriben.
+- `results/paper_status.json` es el monitor de degradación. Marca la estrategia como **DEGRADADA** si la caída en papel
+  supera la peor del backtest (−69%) o si, tras 120 días invertida, su Sharpe queda más de 2 errores estándar
+  por debajo de lo esperado (0,93).
+- Criterio antes de usar dinero real: al menos 6 meses de papel con la estrategia invertida una parte relevante
+  del tiempo, sin degradación. Si la señal sigue en efectivo, el reloj de la prueba no avanza.
