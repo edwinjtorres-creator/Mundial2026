@@ -136,3 +136,29 @@ gran ventaja en 2020–2021, cuando el funding rendía 22–34% con tipos a 0%.
 
 El único candidato sigue siendo el que está en papel. Mejora práctica sin coste de investigación: el efectivo de la
 estrategia (≈ 46% del tiempo) puede estar en letras o en un fondo monetario en lugar de parado.
+
+### Oro (PAXG/USDT en Binance, 2020-08 → 2026)
+
+```bash
+python -m quantlab.gold   # 36 reglas sobre el oro + 2 combinaciones con la estrategia cripto
+```
+
+PAXG es un token respaldado por oro físico (1 PAXG = 1 onza troy). Solo hay ~6 años de historia (in-sample 2020–2022,
+fuera de muestra 2023–2026), por lo que cualquier conclusión es débil. Costes: 0,20% por lado (poca liquidez al principio).
+
+**Reglas sobre el oro: ninguna sobrevive.** Comprar y mantener PAXG dio un Sharpe de 0,91 fuera de muestra
+(el oro subió de ~1.800$ a 4.337$ en 2025 y cayó a 3.560$ en 2026). Las reglas de tendencia quedan cerca, pero ninguna
+aporta alfa frente a mantener y el DSR es ~0. La reversión a la media (RSI, Bollinger) falla fuera de muestra.
+
+**Oro en lugar del efectivo de la estrategia cripto (declarado antes de mirar):**
+
+| Variante (2021-03 → 2026) | Sharpe | Sharpe OOS | CAGR OOS | Caída máx. | 2022 | 2025 |
+|---|---|---|---|---|---|---|
+| Cripto sola (efectivo al 0%) | 1,15 | 0,93 | 49% | −69% | −34% | −25% |
+| A: efectivo siempre en oro | 1,16 | 1,00 | 57% | −67% | −38% | −4% |
+| B: efectivo en oro si oro > SMA200 | 1,17 | 1,04 | 62% | −67% | −43% | −4% |
+
+La mejora es pequeña y se debe casi por completo a la subida del oro en 2024–2025. En 2022 empeora. La correlación diaria
+entre la estrategia cripto y el oro es 0,07, así que diversifica, pero 6 años no bastan para distinguir una ventaja de una
+buena racha del oro. **Conclusión:** no se adopta. Para el efectivo, las letras del Tesoro o un fondo monetario dan una
+rentabilidad positiva sin añadir riesgo. Intentos acumulados: 972.
