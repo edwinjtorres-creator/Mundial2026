@@ -253,3 +253,23 @@ Brokers) y valorar las versiones UCITS de los ETFs sectoriales por fiscalidad; c
 Todas ganan algo al mercado en rentabilidad (+2–2,5%/año), pero ninguna de forma significativa (t del exceso < 2):
 ganar más exige asumir más riesgo, y la protección en crisis desaparece (V1/V2 caen casi como el mercado).
 La base sigue siendo la mejor relación rentabilidad/riesgo. No se cambia la estrategia en paper trading.
+
+## Capacidad: ¿cuánto capital admite la estrategia cripto? (`python -m quantlab.capacity`)
+
+Simulación desde 2023-01-01 (fuera de muestra), reinvirtiendo, con comisión 0,15% + impacto de mercado
+(modelo de raíz cuadrada: σ_diaria · √(orden / volumen diario)) y topes de liquidez de 2% (`quantlab/liquidity.py`):
+cada posición ≤ 2% del volumen diario medio de la moneda y cada orden ≤ 2% de ese volumen por día.
+
+| Capital inicial | Top 20 (congelada): anual / Sharpe / caída | Top 10: anual / Sharpe / caída |
+|---|---|---|
+| 10.000 $ | 46% / 0,90 / −70% | 55% / 1,04 / −49% |
+| 1.000.000 $ | 27% / 0,68 / −73% | 42% / 0,89 / −52% |
+| 5.000.000 $ | 6% / 0,41 / −74% | 25% / 0,67 / −53% |
+| 20.000.000 $ | −10% / 0,09 / −69% | 11% / 0,46 / −53% |
+
+- Hasta ~100.000 $ los topes no se activan: la estrategia es idéntica.
+- El top 20 se degrada rápido a partir de ~1 M$ (monedas pequeñas); el top 10 aguanta bastante más (~5 M$).
+- Aviso: que el top 10 rinda mejor que el top 20 también con 10.000 $ se ve en 2023–2026, datos ya mirados.
+  No se cambia la estrategia en paper trading (top 20); el top 10 queda como plan de escalado, a validar en papel.
+- `python -m quantlab.live --top-n 10` usa la versión top 10; los topes de liquidez se aplican siempre
+  (`--max-adv-frac`, `--max-participation`).

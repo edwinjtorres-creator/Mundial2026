@@ -112,3 +112,37 @@ def test_live_mode_requires_explicit_confirmation(monkeypatch):
         run("live", Limits(), ex=PaperExchange(prices()), target={}, data_time=NOW)
     with pytest.raises(SystemExit):
         live.main(["--mode", "live"])
+
+
+# ---------------------------------------------------------------- topes de liquidez
+def test_liquidity_caps_inactive_for_small_accounts():
+    from quantlab.live import Limits, plan
+    prices = {"BTC/USDT": 50_000.0, "ETH/USDT": 3_000.0}
+    markets = {s: {"active": True, "limits": {"cost": {"min": 5}}} for s in prices}
+    tgt = {"BTC/USDT": 0.5, "ETH/USDT": 0.5}
+    adv = {"BTC/USDT": 1e9, "ETH/USDT": 5e8}
+    a, _ = plan(tgt, 1_000.0, {}, prices, markets, Limits(max_capital=1_000))
+    b, sb = plan(tgt, 1_000.0, {}, prices, markets, Limits(max_capital=1_000), adv)
+    assert [o["notional"] for o in a] == [o["notional"] for o in b]
+    assert sb["liquidity_capped"] == {}
+
+
+def test_liquidity_position_cap_redistributes():
+    from quantlab.liquidity import cap_weights
+    import pandas as pd
+    w = pd.Series({"A": 0.5, "B": 0.5})
+    adv = pd.Series({"A": 1_000_000.0, "B": 1e9})          # A solo admite 2% de 1 M$ = 20.000 $
+    out = cap_weights(w, adv, equity=1_000_000, pos_frac=0.02)
+    assert out["A"] == pytest.approx(0.02)
+    assert out["B"] == pytest.approx(0.98)                 # el sobrante va a B, que tiene hueco
+    out2 = cap_weights(w, pd.Series({"A": 1e6, "B": 1e6}), equity=1_000_000, pos_frac=0.02)
+    assert out2.sum() == pytest.approx(0.04)                # sin hueco: el resto queda en efectivo
+
+
+def test_liquidity_order_cap_limits_each_run():
+    from quantlab.live import Limits, plan
+    prices = {"SMALL/USDT": 1.0}
+    markets = {"SMALL/USDT": {"active": True, "limits": {"cost": {"min": 5}}}}
+    L = Limits(max_capital=1e9, max_order=1e9, max_adv_frac=1.0, max_participation=0.02)
+    orders, s = plan({"SMALL/USDT": 1.0}, 1_000_000.0, {}, prices, markets, L, {"SMALL/USDT": 10_000_000.0})
+    assert sum(o["notional"] for o in orders) == pytest.approx(200_000)   # 2% de 10 M$ por ejecución
