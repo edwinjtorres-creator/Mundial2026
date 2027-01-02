@@ -354,3 +354,25 @@ rentabilidad extra. Mejora también el Sharpe de la plata y el platino. Operable
 | C dólar, D inflación, G combinada | ≤0,17 | 4–6% / 0,25–0,51 | fallan |
 
 Las creencias populares (el oro sube cuando cae el dólar o sube la inflación) no sirven como señales de timing.
+
+## Ronda 12: oro (III) — metales, crédito, momentum dual, valoración (`python -m quantlab.gold_more2`)
+
+10 reglas declaradas de antemano (N = 1.362) + 1 combinación de cartera (N = 1.363). Ninguna regla pasa el Deflated Sharpe.
+- Rotación entre oro, plata y platino por momentum: falla (Sharpe OOS 0,18–0,30, caídas de −53% a −75%).
+- Estrés de crédito y valoración real del oro: fallan como señales.
+- Momentum dual acciones/oro (6 meses): OOS 10,6% / Sharpe 0,70 / caída −19%, alfa vs oro t = 2,1, estable por periodos,
+  pero la versión de 12 meses es mucho peor (0,43) → sensible al parámetro; DSR 0,75.
+
+**Hallazgo principal — el oro funciona mejor como pieza de cartera que como señal:**
+
+| | 1975–1999 Sharpe / caída | 2000–2026 anual / Sharpe / caída | Últimos 10 años Sharpe / caída |
+|---|---|---|---|
+| Sectores (estrategia) | 0,74 / −17% | 9,0% / 0,59 / −21% | 0,71 / −16% |
+| Oro con tendencia (C1) | 0,19 / −24% | 8,9% / 0,68 / −28% | 0,75 / −17% |
+| **50% sectores + 50% oro con tendencia** | **0,63 / −15%** | **9,3% / 0,85 / −10%** | **0,95 / −9%** |
+| 50% sectores + 50% oro mantenido | 0,30 / −31% | 10,2% / 0,87 / −12% | 1,04 / −9% |
+| 50% acciones + 50% oro | 0,31 / −34% | 10,1% / 0,82 / −26% | 1,11 / −17% |
+
+Correlación mensual sectores / oro con tendencia: 0,09. Mantener el oro sin filtro fue mejor desde 2000 (mercado alcista
+del oro), pero desastroso en 1975–1999; la versión con tendencia es la única que funciona en las dos épocas,
+con una caída máxima de −15% en 50 años.
