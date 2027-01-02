@@ -435,3 +435,23 @@ Prefiere monedas grandes y estables (percentil de volatilidad 0,29) y evita las 
 el efecto "lotería" / baja volatilidad (Bali, Cakici y Whitelaw, 2011). Las monedas volátiles pierden la mayoría de las
 semanas (por eso el IC es alto) pero de vez en cuando explotan (por eso su media no es peor): justo las explosiones que
 captura la estrategia de momentum. No se adopta; posible uso futuro como filtro o en cortos, a validar aparte.
+
+## Ronda 16: datos on-chain de Bitcoin (`python -m quantlab.onchain`)
+
+Coin Metrics Community (MVRV, direcciones activas, transacciones, hashrate, flujos y oferta en exchanges, emisión) e
+índice de miedo y codicia. 10 reglas BTC/efectivo declaradas de antemano (N = 1.400); señales con 2 días de margen.
+**Ninguna supera al simple filtro de tendencia ni pasa el Deflated Sharpe** (máximo 0,67).
+
+| 2020–2026 (OOS) | Anual | Sharpe | Caída | Exposición |
+|---|---|---|---|---|
+| Filtro de tendencia (referencia) | 42,2% | 1,10 | −47% | 56% |
+| BTC comprar y mantener | 30,9% | 0,76 | −77% | 100% |
+| O8 Puell < 3 | 34,8% | 0,81 | −77% | 99% (casi siempre invertida) |
+| O3 Flujo neto a exchanges < 0 | 20,5% | 0,66 | −53% | 57% |
+| O10 Combinada on-chain | 19,7% | 0,65 | −64% | 68% |
+| O1 MVRV < 3 / O7 hash ribbons | 18–20% | 0,59–0,60 | −68/−77% | 73–96% |
+| O4 oferta en exchanges, O5–O6 actividad | 10–14% | 0,45–0,55 | hasta −79% | 41–56% |
+| O2 MVRV z-score, O9 miedo y codicia | −2/−5% | 0,17–0,20 | −71/−77% | 54–75% |
+
+Patrón: en 2012–2019 casi todas las señales on-chain tenían Sharpe 1,1–1,6; desde 2020 se desploman. Funcionaban cuando
+pocos las miraban; hoy las sigue todo el mercado (Glassnode, CryptoQuant…). Ninguna aporta alfa sobre la tendencia.
