@@ -2,3 +2,6 @@ data/
 __pycache__/
 *.pyc
 .pytest_cache/
+results/live_log.jsonl
+results/live_state.json
+KILL
