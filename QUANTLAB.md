@@ -468,3 +468,23 @@ dispersión, correlación media, bolsa EE. UU., VIX, dólar, tipo a 10 años, ha
 - Mediana del t de diseño: −0,62. Las mejores en la prueba (asimetría, autocorrelación) habían suspendido el diseño: es el
   patrón típico del ruido, donde lo que va bien en un periodo no va bien en el siguiente.
 Conclusión: ninguna de las 90 variables nuevas contiene una ventaja detectable. Resultados en `results/novel100.csv`.
+
+## Ronda 17: monedas pequeñas fuera del top 20 (`python -m quantlab.smallcaps`)
+
+Universo sin sesgo de supervivencia: las 714 parejas USDT que han cotizado en Binance spot, incluidas las retiradas
+(`quantlab.smallcaps_data`, archivo público). Puestos 21–100 por volumen (≥ 2 M$/día, ≥ 90 días). Coste 0,30%. N = 1.404.
+
+| 2023–2026 | Anual | Sharpe | Caída |
+|---|---|---|---|
+| S1 Momentum congelada en puestos 21–100 | −86,8% | −1,67 | −100% |
+| S2 Ídem en puestos 21–50 | −65,9% | −0,89 | −99% |
+| S3 Reversión semanal 21–100 | −85,8% | −1,72 | −100% |
+| S4 50% congelada + 50% S1 | −51,3% | −0,68 | −97% |
+| Pesos iguales 21–100 | −11,5% | 0,21 | −89% |
+| Estrategia congelada (top 20) | 49,2% | 0,93 | −69% |
+
+No es un error de costes: la pérdida bruta de S1 es ~−122%/año (suma simple) y los costes añaden ~36%. En 2018–2022 el
+momentum en pequeñas sí ganaba (+18%/año). Desde 2023 las subidas de las pequeñas son sobre todo "pump and dump": el
+momentum compra tras la subida y se come la caída. 120 monedas operadas en la prueba fueron retiradas después y explican
+la mitad de la pérdida: sin incluirlas, el resultado habría parecido mucho mejor (sesgo de supervivencia).
+Conclusión: la estrategia congelada debe quedarse en el top 20; no ampliar el universo.
