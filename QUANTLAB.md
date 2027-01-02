@@ -273,3 +273,35 @@ cada posición ≤ 2% del volumen diario medio de la moneda y cada orden ≤ 2% 
   No se cambia la estrategia en paper trading (top 20); el top 10 queda como plan de escalado, a validar en papel.
 - `python -m quantlab.live --top-n 10` usa la versión top 10; los topes de liquidez se aplican siempre
   (`--max-adv-frac`, `--max-participation`).
+
+## Ronda 7: momentum entre países (`python -m quantlab.countries`)
+
+22 bolsas desarrolladas (Kenneth French, mensual en USD, 1975–2025), ensemble fijo de 16 reglas con filtro de mercado
+mundial, coste 0,10%. **Pasa 6/7** (falla Deflated Sharpe: 0,77 con N = 1.256).
+
+| | IS 1975–1999 | OOS 2000–2025 | Últimos 10 años | Caída OOS |
+|---|---|---|---|---|
+| Candidata | 20,0% / Sharpe 0,78 | 8,0% / 0,58 | 8,7% / 0,69 | −22% |
+| Mundo a pesos iguales | 16,9% / 0,67 | 7,2% / 0,38 | 9,6% / 0,53 | −60% |
+| EE. UU. | 17,4% / 0,70 | 8,3% / 0,47 | 14,9% / 0,82 | −50% |
+
+Alfa frente al mundo +3,8%/año fuera de muestra (t = 3,2), beta 0,57; 100% de las 120 reglas de la rejilla con Sharpe
+OOS > 0. Como la de sectores: gana por proteger en crisis (2000–2009: +11,9%/año frente a −0,4% de EE. UU.) y queda
+atrás en mercados alcistas liderados por EE. UU. (2010–2019). Correlación mensual con sectores 0,52–0,59, con cripto 0,33.
+Se operaría con ETFs de país (EWJ, EWG, EWU…). Candidata para paper trading, no para dinero real todavía.
+
+## Ronda 8: opciones — venta de puts (`python -m quantlab.options`)
+
+Índice PUT de CBOE (vender puts at-the-money del S&P 500 cada mes, cubiertos con letras) y VIX; −1%/año de fricción.
+Datos diarios solo desde 2007 → sin periodo de diseño; 3 reglas fijadas de antemano, juzgadas en 2008–2026 (N = 1.259):
+
+| 2008–2026 | Anual | Sharpe | Caída | Alfa vs mercado |
+|---|---|---|---|---|
+| Mercado EE. UU. | 11,3% | 0,56 | −51% | — |
+| O1 PUT siempre | 6,1% | 0,39 | −38% | −1,6%/año (t −1,1) |
+| O2 PUT con filtro de tendencia | 5,2% | 0,54 | −18% | +1,8%/año (t 1,3) |
+| O3 PUT si VIX alto | 1,6% | 0,08 | −36% | −5,0%/año (t −2,8) |
+
+La prima de volatilidad existe (el VIX superó a la volatilidad posterior el 81% de los días), pero tras costes la venta
+de puts no mejora al mercado en 2008–2026: cobra primas pequeñas y devuelve mucho en los desplomes (2008: −27%;
+2020: +1% frente a +24% del mercado). Ninguna regla sobrevive.
