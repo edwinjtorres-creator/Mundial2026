@@ -48,7 +48,7 @@ def main():
     def st(r, rf_):
         ex = r - rf_; eq = (1 + r).cumprod(); y = len(r) / 252
         return eq.iloc[-1] ** (1 / y) - 1, ex.mean() / ex.std() * np.sqrt(252), r.std() * np.sqrt(252), (eq / eq.cummax() - 1).min()
-    for name, (a, b) in {"2008–2026": ("2008", None: ), "2008": ("2008", "2008"),
+    for name, (a, b) in {"2008–2026": ("2008", None), "2008": ("2008", "2008"),
                          "2020": ("2020", "2020"), "2022": ("2022", "2022"), "Últimos 10 años": ("2016-11", None)}.items():
         print(f"\n== {name} ==")
         for k, r in R.items():
