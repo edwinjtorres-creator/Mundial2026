@@ -338,3 +338,19 @@ Añadir tipos de interés reales (C2) no mejora.
 Lectura: no gana al oro en sus mercados alcistas, pero evita sus mercados bajistas largos (1980–2001, 2011–2015) con la
 mitad de caída. Es una regla de gestión de riesgo con el mismo Sharpe que el oro fuera de muestra, no una fuente de
 rentabilidad extra. Mejora también el Sharpe de la plata y el platino. Operable con PAXG en Binance, decisión mensual.
+
+## Ronda 11: más estrategias para el oro (`python -m quantlab.gold_more`)
+
+13 reglas declaradas de antemano (N = 1.352). Ninguna pasa el Deflated Sharpe (máx. 0,86).
+
+| Regla | IS 1975–99 Sharpe | OOS 2000–26 anual / Sharpe / caída | Veredicto |
+|---|---|---|---|
+| Oro comprar y mantener | −0,17 | 10,2% / 0,66 / −39% | referencia |
+| C1 tendencia (ronda 10) | 0,19 | 8,8% / 0,67 / −28% | la mejor regla de riesgo |
+| F C1 a volatilidad 10% | 0,12 | 9,9% / 0,73 / −35% | mejora leve de C1, no significativa |
+| A ratio oro/plata (mejor variante) | −0,13 | 12,0% / 0,75 / −36% | sin respaldo en el diseño (IS negativo) |
+| E estacionalidad (ene, jul–oct) | 0,23 | 6,4% / 0,54 / −14% | estable en todos los periodos, pero débil |
+| B oro como refugio (en vez de letras) | 0,35 | 9,6% / 0,65 / −24% | no mejora de forma consistente a las letras |
+| C dólar, D inflación, G combinada | ≤0,17 | 4–6% / 0,25–0,51 | fallan |
+
+Las creencias populares (el oro sube cuando cae el dólar o sube la inflación) no sirven como señales de timing.
