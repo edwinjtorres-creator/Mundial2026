@@ -399,3 +399,18 @@ con una caída máxima de −15% en 50 años.
 
 Los factores defensivos (baja varianza, calidad) dejan alfa real pero pequeño; con 1.376 intentos no alcanzan el umbral.
 Las anomalías de calendario y las señales de valoración se han debilitado o desaparecido desde que se publicaron.
+
+## Ronda 14: más no-momentum — anomalías cripto, funding, hora del día, reversión a largo plazo (`python -m quantlab.round14`)
+
+10 reglas declaradas de antemano (N = 1.386). **Ninguna pasa el Deflated Sharpe** (máximo 0,79).
+
+| Regla | IS anual / Sharpe | OOS anual / Sharpe / caída | Benchmark OOS Sharpe | Veredicto |
+|---|---|---|---|---|
+| C1 Cripto baja volatilidad | 22,8% / 0,68 | 15,6% / 0,54 / −64% | 0,49 | sin ventaja significativa |
+| C2 Cripto cerca del máximo anual | −0,6% / 0,46 | 36,7% / 0,82 / −63% | 0,49 | inconsistente (pierde en IS y en 2025–26) |
+| C3 Cripto atención (volumen) | 1,1% / 0,53 | −3,3% / 0,35 / −85% | 0,49 | falla |
+| C4 Funding BTC contrarian | 23,6% / 0,67 | 4,3% / 0,29 / −40% | 0,87 (BTC) | falla |
+| C5 Funding transversal bajo | 7,6% / 0,61 | −19,1% / 0,02 / −86% | 0,53 | falla |
+| C6 BTC hora del día | −48,8% | −80,9% | 0,83 | los costes lo destruyen |
+| Países perdedores 36/60 meses | 0,80 / 0,76 | 5,2–7,0% / 0,27–0,38 | 0,38 | falla |
+| Industrias perdedoras 36/60 meses | 0,43 / 0,60 | 10,7–11,1% / 0,52–0,54 / −55% | 0,47 | alfa +3%/año, t < 1,5 |
