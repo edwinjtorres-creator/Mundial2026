@@ -376,3 +376,26 @@ Las creencias populares (el oro sube cuando cae el dólar o sube la inflación) 
 Correlación mensual sectores / oro con tendencia: 0,09. Mantener el oro sin filtro fue mejor desde 2000 (mercado alcista
 del oro), pero desastroso en 1975–1999; la versión con tendencia es la única que funciona en las dos épocas,
 con una caída máxima de −15% en 50 años.
+
+## Ronda 13: estrategias que no son momentum (`python -m quantlab.nonmom`)
+
+13 reglas declaradas de antemano (N = 1.376). **Ninguna pasa el Deflated Sharpe** (máximo 0,37). OOS 2000–2026 (cripto 2023–):
+
+| Regla | IS Sharpe | OOS anual / Sharpe / caída | Alfa OOS vs benchmark | Veredicto |
+|---|---|---|---|---|
+| Mercado EE. UU. (referencia) | — | 8,5% / 0,47 / −50% | — | |
+| 5 Baja varianza | 0,51 | 10,0% / 0,69 / −36% | +3,7%/año (t 2,7) | la mejor; real pero modesta |
+| 7 Calidad (rentables) | 0,51 | 10,2% / 0,61 / −41% | +2,1% (t 3,1) | real pero modesta |
+| 9 Dividendo alto | 0,46 | 10,6% / 0,61 / −56% | +3,9% (t 2,0) | caídas grandes |
+| 6 Baja beta | 0,50 | 8,4% / 0,58 / −43% | +2,7% (t 1,7) | no significativa |
+| 3–4 Volatilidad gestionada | 0,49–0,51 | 8,2–8,9% / 0,56 / −36% | +1,4–1,7% (t <2) | no significativa |
+| 8 Value (B/M alto) | 0,48 | 10,8% / 0,52 / −61% | +2,3% (t 1,2) | no significativa |
+| 12 Value entre países | 0,91 | 8,0% / 0,43 / −57% | +1,1% (t 1,0) | se desvaneció |
+| 1 Halloween | 0,49 | 6,4% / 0,43 / −30% | +1,1% (t 0,7) | se desvaneció |
+| 2 Cambio de mes | 0,86 | 3,3% / 0,21 / −18% | +0,1% | desapareció tras publicarse (1988) |
+| 10 Curva de tipos | 0,55 | 7,8% / 0,45 / −50% | +0,2% | falla |
+| 11 CAPE | 0,26 | 0,1% / −0,10 / −39% | −3,4% | falla |
+| 13 Pares BTC/ETH | ≈0 | 4,0% / 0,35 / −77% | −13,3% | falla |
+
+Los factores defensivos (baja varianza, calidad) dejan alfa real pero pequeño; con 1.376 intentos no alcanzan el umbral.
+Las anomalías de calendario y las señales de valoración se han debilitado o desaparecido desde que se publicaron.
