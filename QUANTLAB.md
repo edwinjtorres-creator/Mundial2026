@@ -305,3 +305,20 @@ Datos diarios solo desde 2007 → sin periodo de diseño; 3 reglas fijadas de an
 La prima de volatilidad existe (el VIX superó a la volatilidad posterior el 81% de los días), pero tras costes la venta
 de puts no mejora al mercado en 2008–2026: cobra primas pequeñas y devuelve mucho en los desplomes (2008: −27%;
 2020: +1% frente a +24% del mercado). Ninguna regla sobrevive.
+
+## Ronda 9: momentum de estilos / factores long-only (`python -m quantlab.styles`)
+
+8 estilos value-weighted de Kenneth French (pequeñas, grandes, value, growth, rentables, inversión conservadora,
+momentum, mercado), diarios 1963–2026, ensemble fijo de 16 reglas con filtro de mercado, rebalanceo semanal, coste 0,05%.
+**Pasa 7/7** (Deflated Sharpe 0,967 con N = 1.320).
+
+| | IS 1963–1999 | OOS 2000–2026 | 2010–2019 | Últimos 10 años | Caída OOS |
+|---|---|---|---|---|---|
+| Candidata | 16,9% / 1,04 | 8,4% / 0,56 | 7,3% / 0,60 | 10,7% / 0,66 | −27% |
+| Mercado con el mismo filtro (solo timing) | 12,6% / 0,66 | 6,8% / 0,47 | 7,0% / 0,63 | 11,8% / 0,79 | −33% |
+| Mercado | 12,6% / 0,50 | 8,5% / 0,41 | 13,6% / 0,88 | 15,4% / 0,73 | −55% |
+
+Pero: el valor de la rotación frente a "mercado con filtro" está concentrado en 2000–2009 (alfa OOS +1,4%/año, t = 2,0);
+desde 2010 no aporta nada sobre el simple timing. Correlación diaria con la estrategia de sectores 0,88 y la mezcla 50/50
+no mejora a sectores sola (Sharpe 0,73 en los últimos 10 años en ambos casos). Conclusión: es otra confirmación del
+momentum en bolsa de EE. UU., pero redundante con la de sectores; no se añade como estrategia separada.
