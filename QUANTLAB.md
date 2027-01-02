@@ -455,3 +455,16 @@ Coin Metrics Community (MVRV, direcciones activas, transacciones, hashrate, fluj
 
 Patrón: en 2012–2019 casi todas las señales on-chain tenían Sharpe 1,1–1,6; desde 2020 se desploman. Funcionaban cuando
 pocos las miraban; hoy las sigue todo el mercado (Glassnode, CryptoQuant…). Ninguna aporta alfa sobre la tendencia.
+
+## Ronda 18: 100 reglas poco convencionales + 10 placebos (`python -m quantlab.novel100`)
+
+50 de timing de BTC (25 variables × 2 direcciones: ratio de varianzas, entropía de permutación, autocorrelación, curtosis,
+vol de vol, compresión de rango, posición del cierre, corr. precio-volumen, fin de semana, ETH/BTC, amplitud,
+dispersión, correlación media, bolsa EE. UU., VIX, dólar, tipo a 10 años, halving…) y 40 de selección en el top 20
+(20 variables × 2: beta, vol idiosincrática, Amihud, fuerza relativa, entropía…). Protocolo en dos etapas (N = 1.500).
+
+- **Etapa 1 (diseño 2018–2022)**: pasa 1 de 90 (1%); se esperaban ~2 por puro azar. Placebos: 0 de 10.
+- **Etapa 2 (prueba 2023–2026)**: la única superviviente (posición del cierre en la vela) fracasa: Sharpe 0,29 frente a 0,79 de BTC.
+- Mediana del t de diseño: −0,62. Las mejores en la prueba (asimetría, autocorrelación) habían suspendido el diseño: es el
+  patrón típico del ruido, donde lo que va bien en un periodo no va bien en el siguiente.
+Conclusión: ninguna de las 90 variables nuevas contiene una ventaja detectable. Resultados en `results/novel100.csv`.
