@@ -162,3 +162,43 @@ La mejora es pequeña y se debe casi por completo a la subida del oro en 2024–
 entre la estrategia cripto y el oro es 0,07, así que diversifica, pero 6 años no bastan para distinguir una ventaja de una
 buena racha del oro. **Conclusión:** no se adopta. Para el efectivo, las letras del Tesoro o un fondo monetario dan una
 rentabilidad positiva sin añadir riesgo. Intentos acumulados: 972.
+
+## Ronda 4: momentum sectorial en EE. UU. (1926–2026) — segunda superviviente
+
+```bash
+python -m quantlab.french          # 48 y 12 sectores + factores (biblioteca de Kenneth French, Dartmouth)
+python -m quantlab.sectors         # 156 reglas + 7 pruebas
+python -m quantlab.sectors_final   # ensemble declarado de antemano + tortura + versión de 12 sectores
+```
+
+Diseño fijado antes de mirar: in-sample 1946–1999, fuera de muestra 2000–2026 (operable con ETFs sectoriales; 1927–45
+se excluyó del diseño por sectores con muy pocas empresas). El efectivo cobra el tipo sin riesgo y los Sharpe se miden
+en exceso sobre él. Costes 0,05% por lado. Sin sesgo de supervivencia: las carteras de French incluyen todas las
+acciones de CRSP, también las que desaparecieron.
+
+**Regla (ensemble de 16 miembros, sin optimizar):** cada semana, si el mercado de EE. UU. está sobre su SMA de 100 o 200
+días, comprar los k sectores con mayor retorno a 6 o 12 meses (saltando o no el último mes), k ∈ {5,10} de 48
+(o {2,3} de 12); si no, efectivo.
+
+**Pasa las 7 pruebas, incluido el Deflated Sharpe (0,999 con 1.130 intentos acumulados).**
+
+| | Sharpe IS | Sharpe OOS (2000–26) | CAGR OOS | Caída máx. OOS |
+|---|---|---|---|---|
+| Estrategia, 48 sectores | 0,96 | 0,64 | 10,9% | −24% |
+| Estrategia, 12 sectores | 0,91 | 0,66 | 10,3% | −21% |
+| Mercado EE. UU. | 0,63 | 0,41 | 8,5% | −55% |
+
+- Alfa 8,9% anual (t = 5,7), beta 0,50; fuera de muestra, alfa 9,0% (t = 2,5).
+- Sharpe positivo y mejor o similar al mercado en **todas las décadas** desde 1930; también en 1927–45 (0,82 frente a 0,32).
+- Protege en las crisis: 1929–31 (+20%, −4%, +7% frente a −15%, −29%, −44%), 1974 (+3% frente a −28%),
+  2008 (+5,5% frente a −36,5%), 2022 (−5,5% frente a −20%).
+- No depende de pocos días (sin los 100 mejores: 0,54), no es sensible a retrasar la ejecución y aguanta comisiones ×4 (0,51).
+- Publicada en la literatura académica en 1999 (momentum de industrias): el periodo fuera de muestra coincide con el
+  posterior a su publicación, y la ventaja sigue ahí.
+- Pega: en mercados alcistas fuertes gana menos que el mercado (4 de los últimos 11 años). Su ventaja es ganar algo más
+  con menos de la mitad de la caída.
+- La regla exacta de la estrategia cripto trasladada a sectores (lookbacks de 7–60 días) **falla**: en acciones el
+  momentum es de 6–12 meses; a corto plazo domina la reversión.
+
+**Pendiente para operarla:** validarla con precios reales de ETFs sectoriales (desde aquí Yahoo y Stooq no dejan
+descargar datos automáticamente) y paper trading semanal.
