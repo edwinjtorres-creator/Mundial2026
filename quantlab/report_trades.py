@@ -196,6 +196,14 @@ def write(path=OUT):
                 c.alignment = Alignment(wrap_text=True, vertical="center")
             for c in ws[1]:
                 c.value = NAMES.get(c.value, c.value)
+            # fechas como texto AAAA-MM-DD (sin hora): se ven bien en cualquier visor, también en el móvil
+            for j, c in enumerate(ws[1], 1):
+                if c.value in ("Fecha", "Entrada", "Salida", "Año"):
+                    for cell in ws[get_column_letter(j)][1:]:
+                        v = cell.value
+                        if hasattr(v, "strftime"):
+                            cell.value = v.strftime("%Y-%m-%d")
+                        cell.alignment = Alignment(horizontal="center")
             heads = [c.value for c in ws[1]]
             for j, h in enumerate(heads, 1):
                 col = get_column_letter(j)
