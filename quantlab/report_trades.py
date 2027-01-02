@@ -20,17 +20,23 @@ MIN_ORDER = 15.0
 OUT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "results", "backtest_cripto_operaciones.xlsx")
 
 
-def simulate(lab: Lab, W: pd.DataFrame):
-    close = lab.c
-    dates = W.loc[lab.start:].index
+def simulate(lab, W: pd.DataFrame, close=None, start=None, fee=None, min_order=None, capital=None, cash_ret=None):
+    """Simulación en dólares. Por defecto, la estrategia cripto; los parámetros permiten reutilizarla (p. ej. sectores).
+    cash_ret: rentabilidad diaria del efectivo (letras del Tesoro); None = el efectivo no rinde (USDT)."""
+    close = lab.c if close is None else close
+    FEE = globals()["FEE"] if fee is None else fee
+    MIN_ORDER = globals()["MIN_ORDER"] if min_order is None else min_order
+    dates = W.loc[(lab.start if start is None else start):].index
     qty = pd.Series(0.0, index=close.columns)
     last_px = pd.Series(np.nan, index=close.columns)
-    cash = CAPITAL0
+    cash = CAPITAL0 if capital is None else capital
     trades, daily, held_rows = [], [], []
     open_pos = {}   # moneda -> dict de la operación abierta
     closed = []
     for d in dates:
         px = close.loc[d]
+        if cash_ret is not None:
+            cash *= 1 + float(cash_ret.get(d, 0.0) or 0.0)
         # monedas retiradas: vender al último precio conocido
         for s in qty.index[(qty > 0) & px.isna()]:
             p = last_px[s]; val = qty[s] * p; fee = val * FEE
@@ -168,8 +174,11 @@ NAMES = {"fecha": "Fecha", "moneda": "Moneda", "lado": "Operación", "cantidad":
          "ordenes": "Órdenes", "comisiones_usd": "Comisiones (USD)"}
 
 
-def write(path=OUT):
-    summary, trades, closed, daily, yearly, rules = build()
+def write(path=OUT, data=None, names=None, chart_title="Capital (USD, escala log): estrategia vs BTC"):
+    """data: (summary, trades, closed, daily, yearly, rules); por defecto, la estrategia cripto.
+    names: renombrados de columnas que sustituyen a los de NAMES (p. ej. 'Sector' en lugar de 'Moneda')."""
+    NAMES = {**globals()["NAMES"], **(names or {})}
+    summary, trades, closed, daily, yearly, rules = build() if data is None else data
     trades["moneda"] = trades["moneda"].str.replace("USDT", "", regex=False)
     closed["moneda"] = closed["moneda"].str.replace("USDT", "", regex=False)
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -228,10 +237,10 @@ def write(path=OUT):
         # gráfico de capital
         from openpyxl.chart import LineChart, Reference
         ws = xw.book["Capital diario"]
-        ch = LineChart(); ch.title = "Capital (USD, escala log): estrategia vs BTC"; ch.height = 10; ch.width = 24
+        ch = LineChart(); ch.title = chart_title; ch.height = 10; ch.width = 24
         ch.y_axis.scaling.logBase = 10; ch.y_axis.title = "USD"
         heads = [c.value for c in ws[1]]
-        for name in ("Capital (USD)", "BTC comprar y mantener (USD)"):
+        for name in (NAMES["capital_usd"], NAMES["btc_mantener_usd"]):
             j = heads.index(name) + 1
             ch.add_data(Reference(ws, min_col=j, min_row=1, max_row=ws.max_row), titles_from_data=True)
         ch.set_categories(Reference(ws, min_col=1, min_row=2, max_row=ws.max_row))
