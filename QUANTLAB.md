@@ -237,3 +237,19 @@ Programarlo en tu ordenador (sábados 10:00; Linux/Mac con cron, en Windows con 
 **Criterio para dinero real** (análogo al de cripto, pero más exigente en caídas): ≥ 6 meses de papel, caída < −20%,
 monitor ACTIVA y comportamiento coherente con las reglas. Desde Colombia: bróker internacional (p. ej. Interactive
 Brokers) y valorar las versiones UCITS de los ETFs sectoriales por fiscalidad; consúltalo con un asesor.
+
+## Ronda 6: ¿ganarle al mercado con sectores? (`python -m quantlab.sectors_beat`)
+
+5 variantes declaradas de antemano (intentos totales: 1.135). OOS 2000–2026, rentabilidad anual / Sharpe / caída máxima:
+
+| | Anual | Sharpe | Caída | Últimos 10 años (anual) |
+|---|---|---|---|---|
+| Mercado EE. UU. | 8,5% | 0,42 | −55% | 15,4% |
+| Base (actual, la que se opera) | 9,0% | 0,57 | −25% | 13,3% |
+| V1 siempre invertida | 11,2% | 0,55 | −47% | 18,5% |
+| V2 mercado en vez de efectivo | 10,3% | 0,48 | −52% | 16,7% |
+| V5 base apalancada 1,4x | 11,1% | 0,56 | −37% | 16,8% |
+
+Todas ganan algo al mercado en rentabilidad (+2–2,5%/año), pero ninguna de forma significativa (t del exceso < 2):
+ganar más exige asumir más riesgo, y la protección en crisis desaparece (V1/V2 caen casi como el mercado).
+La base sigue siendo la mejor relación rentabilidad/riesgo. No se cambia la estrategia en paper trading.
