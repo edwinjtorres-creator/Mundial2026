@@ -202,3 +202,38 @@ días, comprar los k sectores con mayor retorno a 6 o 12 meses (saltando o no el
 
 **Pendiente para operarla:** validarla con precios reales de ETFs sectoriales (desde aquí Yahoo y Stooq no dejan
 descargar datos automáticamente) y paper trading semanal.
+
+### ETFs sectoriales: validación y paper trading semanal (`quantlab/etf.py`)
+
+Se ejecuta **en tu ordenador** (desde el servidor de Claude, Yahoo bloquea las descargas automáticas):
+
+```bash
+pip install numpy pandas requests yfinance
+python -m quantlab.etf validate   # backtest con precios reales de los 11 ETFs Select Sector SPDR (1999 → hoy)
+python -m quantlab.etf signal     # cartera objetivo actual
+python -m quantlab.etf paper      # cada fin de semana: registra la semana cerrada y fija la nueva cartera
+```
+
+- Universo: XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY, XLRE (desde 2015), XLC (desde 2018). Régimen: SPY.
+  Efectivo: BIL (letras del Tesoro) o, antes de 2007, letras a 3 meses de FRED.
+- Misma regla que la investigada con 12 sectores: ensemble de 16 miembros, rebalanceo al cierre del último día hábil
+  de la semana. Precios ajustados por dividendos. Costes 0,05% por lado.
+- El periodo 1999–2026 de los ETFs es **posterior al diseño** (1946–1999): `validate` es una prueba independiente con
+  el instrumento real. Referencia: Sharpe en exceso ≈ 0,6.
+- **Sensibilidad al día de rebalanceo** (12 sectores de French, 2000–2026): Sharpe fuera de muestra entre 0,52 (lunes)
+  y 0,67 (martes), mediana ~0,60; viernes 0,57. El 0,66 citado antes era el día más favorable: la expectativa realista
+  es ~0,6 frente a 0,41 del mercado.
+- `results/etf_paper_log.csv` solo se amplía. El monitor marca DEGRADADA si la caída en papel supera −35%
+  (la peor del backtest ronda −21% a −25%).
+- Si `yfinance` falla: descarga los históricos desde la web de Yahoo Finance y usa `--csv-dir carpeta`
+  (un `TICKER.csv` con columnas `Date` y `Adj Close` por ETF).
+
+Programarlo en tu ordenador (sábados 10:00; Linux/Mac con cron, en Windows con el Programador de tareas):
+
+```
+0 10 * * 6  cd /ruta/Mundial2026 && python -m quantlab.etf paper >> etf_paper.out 2>&1
+```
+
+**Criterio para dinero real** (análogo al de cripto, pero más exigente en caídas): ≥ 6 meses de papel, caída < −20%,
+monitor ACTIVA y comportamiento coherente con las reglas. Desde Colombia: bróker internacional (p. ej. Interactive
+Brokers) y valorar las versiones UCITS de los ETFs sectoriales por fiscalidad; consúltalo con un asesor.
