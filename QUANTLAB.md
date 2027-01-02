@@ -414,3 +414,24 @@ Las anomalías de calendario y las señales de valoración se han debilitado o d
 | C6 BTC hora del día | −48,8% | −80,9% | 0,83 | los costes lo destruyen |
 | Países perdedores 36/60 meses | 0,80 / 0,76 | 5,2–7,0% / 0,27–0,38 | 0,38 | falla |
 | Industrias perdedoras 36/60 meses | 0,43 / 0,60 | 10,7–11,1% / 0,52–0,54 / −55% | 0,47 | alfa +3%/año, t < 1,5 |
+
+## Ronda 15: machine learning sin reglas humanas (`python -m quantlab.ml`)
+
+Gradient boosting con ~30 variables por moneda-día (rangos transversales) + variables de mercado; objetivo: rango de la
+rentabilidad a 7 días. Entrenamiento 2018–2021, validación 2022, prueba 2023–2026 con reentrenamiento anual (N = 1.390).
+
+- **El modelo predice de verdad**: correlación de rangos (IC) 0,105 fuera de muestra, estable cada año (0,09–0,11).
+- **Pero casi no se puede monetizar long-only**: quintil mejor +0,53%/semana frente a +0,20% del peor (diferencia 0,33%).
+
+| 2023–2026 | Anual | Sharpe | Caída |
+|---|---|---|---|
+| ML pura (top 5) | 4,2% | 0,36 | −70% |
+| ML + filtro BTC | 21,0% | 0,66 | −45% |
+| Momentum congelada | 49,2% | 0,93 | −69% |
+| Top 20 pesos iguales | 10,5% | 0,49 | −76% |
+
+Qué aprendió: sus variables clave son volatilidad de 90 días, rango alto-bajo, tamaño (volumen) y distancia a mínimos.
+Prefiere monedas grandes y estables (percentil de volatilidad 0,29) y evita las pequeñas y volátiles (0,75): redescubrió
+el efecto "lotería" / baja volatilidad (Bali, Cakici y Whitelaw, 2011). Las monedas volátiles pierden la mayoría de las
+semanas (por eso el IC es alto) pero de vez en cuando explotan (por eso su media no es peor): justo las explosiones que
+captura la estrategia de momentum. No se adopta; posible uso futuro como filtro o en cortos, a validar aparte.
