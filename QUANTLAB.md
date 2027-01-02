@@ -322,3 +322,19 @@ Pero: el valor de la rotación frente a "mercado con filtro" está concentrado e
 desde 2010 no aporta nada sobre el simple timing. Correlación diaria con la estrategia de sectores 0,88 y la mezcla 50/50
 no mejora a sectores sola (Sharpe 0,73 en los últimos 10 años en ambos casos). Conclusión: es otra confirmación del
 momentum en bolsa de EE. UU., pero redundante con la de sectores; no se añade como estrategia separada.
+
+## Ronda 10: oro con historia larga (`python -m quantlab.gold_long`)
+
+Oro mensual 1975–2026 (promedios mensuales → todas las señales esperan un mes extra para evitar el falso momentum del
+efecto Working). Candidata C1 = ensemble de tendencia (TSMOM 3/6/9/12 meses + precio > media de 6/10/12 meses), efectivo
+en letras, coste 0,10%. **C1 pasa 5/7**: falla walk-forward (2012–2019: −1,8%/año, el oro −1,3%) y Deflated Sharpe (0,92).
+Añadir tipos de interés reales (C2) no mejora.
+
+| | IS 1975–1999 | OOS 2000–2026 | Caída OOS | 1980–2001 (mercado bajista del oro) |
+|---|---|---|---|---|
+| C1 tendencia | 8,7% / Sharpe 0,19 | 8,8% / 0,67 | −28% | 10.000 $ → 18.631 $ |
+| Oro comprar y mantener | 1,7% / −0,17 | 10,2% / 0,66 | −39% | 10.000 $ → 3.896 $ |
+
+Lectura: no gana al oro en sus mercados alcistas, pero evita sus mercados bajistas largos (1980–2001, 2011–2015) con la
+mitad de caída. Es una regla de gestión de riesgo con el mismo Sharpe que el oro fuera de muestra, no una fuente de
+rentabilidad extra. Mejora también el Sharpe de la plata y el platino. Operable con PAXG en Binance, decisión mensual.
